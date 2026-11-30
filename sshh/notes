@@ -1,0 +1,65 @@
+You don't need admin access on your office computer to SSH home—Windows 10/11, macOS, and Linux all include a built-in ssh client in the terminal.
+The simplest setup is bore + ntfy.sh: your Arch laptop starts the tunnel on boot and automatically pushes the random port number to a private ntfy.sh URL you can check on your phone or office browser.
+1. Enable SSH on Your Arch Laptop
+Make sure the SSH server is running and starts on boot, and install bore:
+sudo pacman -S openssh bore
+sudo systemctl enable --now sshd
+
+Verification: Run systemctl status sshd and confirm it shows active (running).
+2. Create a Boot Script to Send You the Random Port
+Create a small wrapper script that starts bore, reads the randomly assigned port, and sends it to ntfy.sh (free, no account required):
+sudo nvim /usr/local/bin/bore-ssh.sh
+
+Paste the following (already filled in with your topic `tthongs_at_ssh` and Linux username `tthhongs`):
+#!/bin/bash
+set -o pipefail
+
+TOPIC="tthongs_at_ssh"
+SSH_USER="tthhongs"
+
+/usr/bin/bore local 22 --to bore.pub 2>&1 | while IFS= read -r line; do
+    echo "$line"
+    if [[ "$line" =~ bore\.pub:([0-9]+) ]]; then
+        PORT="${BASH_REMATCH[1]}"
+        curl -s --max-time 10 --retry 3 --retry-delay 2 \
+            -d "ssh ${SSH_USER}@bore.pub -p ${PORT}" \
+            "https://ntfy.sh/${TOPIC}"
+    fi
+done
+
+Make the script executable:
+sudo chmod +x /usr/local/bin/bore-ssh.sh
+
+Verification: Run /usr/local/bin/bore-ssh.sh manually and open [https://ntfy.sh/tthongs_at_ssh](https://ntfy.sh/tthongs_at_ssh) in your browser. You should see the exact ssh command appear within a few seconds. Press Ctrl+C to stop the test.
+3. Auto-Start the Script on Boot
+Update (or create) your systemd service to run the wrapper script:
+sudo nvim /etc/systemd/system/bore-tunnel.service
+
+[Unit]
+Description=Bore SSH Tunnel with Port Notification
+After=network-online.target sshd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/bore-ssh.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+
+Enable and start it:
+sudo systemctl daemon-reload
+sudo systemctl enable --now bore-tunnel.service
+
+Verification: Run journalctl -u bore-tunnel.service -n 5 --no-pager and check [https://ntfy.sh/tthongs_at_ssh](https://ntfy.sh/tthongs_at_ssh) to confirm the new port was pushed.
+4. Connect from Your Office Computer (No Admin Needed)
+ * Check [https://ntfy.sh/tthongs_at_ssh](https://ntfy.sh/tthongs_at_ssh) (or the ntfy app on your phone) for the latest port.
+ * Open Command Prompt or PowerShell on your office PC and run the command it sent you:
+   ssh tthhongs@bore.pub -p <PORT>
+
+> ⚠️ WARNING: Public SSH Exposure & Corporate Firewalls
+>  * Security: Exposing port 22 publicly invites automated bots. Use SSH key authentication and disable password logins in /etc/ssh/sshd_config (PasswordAuthentication no) if possible.
+>  * Firewall / ISP Block: On this network (Airtel), `bore.pub` is DNS-sinkholed to `restrictedspam.rpz.airtelspam.com` and direct connections to `159.223.110.159:7835` time out. If `bore.pub` is blocked, use an HTTPS (port 443) tunnel like Cloudflare Tunnel (`cloudflared`), a self-hosted `bore server`, or an SSH reverse-tunnel relay reachable on port 443 (e.g. `pinggy.io`).
+
