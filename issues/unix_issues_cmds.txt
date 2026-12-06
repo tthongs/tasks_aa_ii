@@ -1329,6 +1329,37 @@ Command Breakdown:
   --force-local            : Runs directly in the service unit without agent.
   zrok2 access private     : Opens local 127.0.0.1:9191 listener on client.
 
+-------------------------------------------------------------------------------
+[ISSUE_028] KDE Plasma / KWin Wayland Crash Diagnostics & Remediation
+-------------------------------------------------------------------------------
+Commands:
+  coredumpctl list --no-pager -n 15
+  coredumpctl info 1276 --no-pager
+  checkupdates | grep -iE "kwin|plasma|qt6|mesa|nvidia|linux-cachyos"
+  qdbus6 org.kde.KWin /KWin supportInformation
+  sudo ./fix_kde_crash.sh
+  # Inside fix_kde_crash.sh:
+  pacman -Syu
+  dkms autoinstall && dkms status
+  usermod -aG i2c "$REAL_USER"
+  locale-gen
+  sudo -u "$REAL_USER" kbuildsycoca6 --noincremental
+
+Context & Purpose:
+  Diagnoses the Plasma 6.8.3 kwin_wayland SIGSEGV in
+  KWin::InputRedirection::syncTabletWithMouse(), checks active VT/DRM session
+  state, verifies pending Plasma 6.8.4 / Qt 6.12.1 / NVIDIA 620.85.02 updates,
+  grants i2c group access to stop PowerDevil/ddcutil EACCES retry stalls,
+  syncs /etc/default/locale to en_IN.UTF-8 for plasmalogin/XKB, and clears
+  stale KDE/Qt6 shader caches and DrKonqi crash metadata.
+
+Command Breakdown:
+  coredumpctl info <pid>   : Prints signal, executable, and stack trace of crash.
+  checkupdates             : Lists pending package upgrades without mutating DB.
+  qdbus6 ... supportInformation : Dumps live KWin Wayland compositor/output state.
+  usermod -aG i2c <user>   : Grants /dev/i2c-* access to PowerDevil/libddcutil.
+  kbuildsycoca6 --noincremental : Rebuilds KDE service/plugin cache cleanly.
+
 ===============================================================================
 END OF FILE: unix_issues_cmds.txt
 ===============================================================================
