@@ -46,6 +46,7 @@ The broader repository contains several specialized sub-projects:
 *   **ISSUE_026**: Verify and Fix OS Drive Read/Write Permissions. [RESOLVED]
 *   **ISSUE_027**: Install and Configure zrok CLI (v2.0.11) for Remote SSH. [RESOLVED]
 *   **ISSUE_028**: KDE Plasma / KWin Wayland Crash (syncTabletWithMouse SIGSEGV) & Display/PowerDevil Errors. [IN PROGRESS]
+*   **ISSUE_029**: Install AB Download Manager (IDM Alternative) on CachyOS / KDE Plasma. [IN PROGRESS]
 
 
 

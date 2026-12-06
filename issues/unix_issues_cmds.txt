@@ -1360,6 +1360,34 @@ Command Breakdown:
   usermod -aG i2c <user>   : Grants /dev/i2c-* access to PowerDevil/libddcutil.
   kbuildsycoca6 --noincremental : Rebuilds KDE service/plugin cache cleanly.
 
+-------------------------------------------------------------------------------
+[ISSUE_029] Install AB Download Manager (IDM Alternative) on CachyOS
+-------------------------------------------------------------------------------
+Commands:
+  pacman -Qs 'download|aria2|xdm|persepolis|ab-download|fdm|uget|motrix|kget|jdownloader'
+  pacman -Si ab-download-manager freedownloadmanager xdm-app
+  pacman -Qi libappindicator
+  sudo ./install_ab_download_manager.sh
+  # Inside install_ab_download_manager.sh:
+  pacman -S --needed --noconfirm ab-download-manager libappindicator
+  pacman -Ql ab-download-manager | grep -E 'bin/|\.desktop$'
+  update-desktop-database -q /usr/share/applications
+  sudo -u "$REAL_USER" kbuildsycoca6 --noincremental
+
+Context & Purpose:
+  Audits existing download managers (kget, persepolis) and CachyOS repository
+  IDM alternatives (ab-download-manager, freedownloadmanager, xdm-app), verifies
+  libappindicator tray support, and installs AB Download Manager (1.11.4-1)
+  with refreshed desktop MIME and KDE Plasma 6 Sycoca caches.
+
+Command Breakdown:
+  pacman -Qs <regex>       : Searches installed packages matching regex.
+  pacman -Si <pkg>         : Shows repository metadata, version, and deps.
+  pacman -S --needed       : Installs packages only if missing or outdated.
+  pacman -Ql <pkg>         : Lists all files owned by an installed package.
+  update-desktop-database  : Rebuilds MIME-type cache for .desktop entries.
+  kbuildsycoca6 --noincremental : Rebuilds KDE Plasma application launcher cache.
+
 ===============================================================================
 END OF FILE: unix_issues_cmds.txt
 ===============================================================================
