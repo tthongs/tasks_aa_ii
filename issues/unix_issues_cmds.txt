@@ -1388,6 +1388,30 @@ Command Breakdown:
   update-desktop-database  : Rebuilds MIME-type cache for .desktop entries.
   kbuildsycoca6 --noincremental : Rebuilds KDE Plasma application launcher cache.
 
+-------------------------------------------------------------------------------
+[ISSUE_030] Install Neat Download Manager (NDM) on Windows 11
+-------------------------------------------------------------------------------
+Commands:
+  winget search "Neat Download Manager"
+  winget show -e --id JavadMotallebi.NeatDownloadManager
+  winget install -e --id JavadMotallebi.NeatDownloadManager --accept-package-agreements --accept-source-agreements
+  winget list -e --id JavadMotallebi.NeatDownloadManager
+  # From Administrator PowerShell:
+  .\issues\install_neat_download_manager.ps1
+
+Context & Purpose:
+  Searches and verifies the official winget manifest for Neat Download Manager
+  (JavadMotallebi.NeatDownloadManager v1.4), stages an elevated PowerShell
+  installer script (issues/install_neat_download_manager.ps1) because the
+  machine-scoped Inno Setup installer requires UAC Administrator elevation,
+  and verifies NeatDM.exe installation.
+
+Command Breakdown:
+  winget search <query>    : Searches Windows Package Manager sources.
+  winget show -e --id <id> : Displays exact manifest metadata, URL, and SHA256.
+  winget install -e --id   : Installs exact package ID silently/interactively.
+  winget list -e --id      : Confirms installed version on the system.
+
 ===============================================================================
 END OF FILE: unix_issues_cmds.txt
 ===============================================================================
