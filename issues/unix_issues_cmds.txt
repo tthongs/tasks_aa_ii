@@ -1412,6 +1412,50 @@ Command Breakdown:
   winget install -e --id   : Installs exact package ID silently/interactively.
   winget list -e --id      : Confirms installed version on the system.
 
+-------------------------------------------------------------------------------
+[ISSUE_031] Configure CachyOS Linux (GRUB + NVIDIA DKMS) for Secure Boot
+-------------------------------------------------------------------------------
+Commands:
+  bootctl status
+  efibootmgr -v
+  od -An -t u1 /sys/firmware/efi/efivars/SecureBoot-* /sys/firmware/efi/efivars/SetupMode-*
+  pacman -Si sbctl
+  zcat /proc/config.gz | grep -E 'LOCK_DOWN|INTEGRITY|MODULE_SIG|IMA'
+  modinfo nvidia | grep -E 'filename|sig|signer'
+  sudo ./setup_secure_boot.sh --prepare
+  # Inside --prepare:
+  pacman -S --needed --noconfirm sbctl
+  grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=cachyos --modules="tpm" --disable-shim-lock
+  grub-mkconfig -o /boot/grub/grub.cfg
+  sbctl create-keys
+  sbctl sign -s /boot/efi/EFI/cachyos/grubx64.efi
+  sbctl sign -s /boot/vmlinuz-linux-cachyos
+  sbctl sign -s /boot/vmlinuz-linux-cachyos-lts
+  # After entering Acer BIOS Setup Mode (F2 -> Security -> Erase all Secure Boot Settings):
+  sudo ./setup_secure_boot.sh --enroll
+  # Inside --enroll:
+  sbctl enroll-keys --microsoft
+  sbctl verify
+  # After enabling Secure Boot in BIOS:
+  sudo ./setup_secure_boot.sh --verify
+
+Context & Purpose:
+  Audits UEFI SecureBoot/SetupMode variables, ESP layout, GRUB 2.16, and
+  NVIDIA Open DKMS module signing on Acer Aspire A715-79G; prepares GRUB
+  without shim-lock, generates custom Secure Boot keys with sbctl, signs EFI
+  and kernel images, and enrolls custom + Microsoft keys to preserve Windows 11
+  dual-boot.
+
+Command Breakdown:
+  od -An -t u1 <efivar>    : Reads raw byte state of EFI SecureBoot/SetupMode vars.
+  grub-install --modules="tpm" --disable-shim-lock : Builds GRUB EFI binary compatible
+                             with custom-key Secure Boot without Microsoft shim.
+  sbctl create-keys        : Generates custom PK, KEK, and db Secure Boot keys.
+  sbctl sign -s <file>     : Signs EFI binary/kernel and saves path to sbctl DB
+                             so pacman hooks auto-resign on future updates.
+  sbctl enroll-keys -m     : Enrolls custom keys plus Microsoft CA keys into UEFI.
+  sbctl verify             : Checks all EFI/boot binaries for valid signatures.
+
 ===============================================================================
 END OF FILE: unix_issues_cmds.txt
 ===============================================================================
