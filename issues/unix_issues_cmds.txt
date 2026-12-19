@@ -1481,6 +1481,25 @@ Command Breakdown:
   Get-ItemProperty HKLM/HKCU Uninstall : Lists desktop apps for audit/uninstall.
   Get-ChildItem ... *.exe  : Confirms installed executable binary path.
 
+-------------------------------------------------------------------------------
+[ISSUE_033] Remove Neat Download Manager (NDM) & Extensions on Windows 11
+-------------------------------------------------------------------------------
+Commands:
+  Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'NeatDM'
+  Remove-Item -Path 'HKCU:\Software\NeatDM' -Recurse -Force
+  Remove-Item -Path "$env:APPDATA\NeatDM" -Recurse -Force
+  Remove-Item -Path "$env:LOCALAPPDATA\Google\Chrome\User Data\Default\Extensions\cpcifbdmkopohnnofedkjghjiclmhdah" -Recurse -Force
+
+Context & Purpose:
+  Verifies Neat Download Manager v1.4 is uninstalled and removes leftover
+  startup/registry keys, %APPDATA%\NeatDM (NeatDB.db, logs, segments), and
+  the Chrome extension files (cpcifbdmkopohnnofedkjghjiclmhdah). Leaves
+  Local Extension Settings intact because running Chrome locks 000003.log.
+
+Command Breakdown:
+  Remove-ItemProperty      : Deletes the NeatDM autostart registry value.
+  Remove-Item -Recurse     : Deletes leftover registry key, AppData, and ext dir.
+
 ===============================================================================
 END OF FILE: unix_issues_cmds.txt
 ===============================================================================

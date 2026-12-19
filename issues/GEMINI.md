@@ -50,6 +50,7 @@ The broader repository contains several specialized sub-projects:
 *   **ISSUE_030**: Install Neat Download Manager (IDM Alternative) on Windows 11. [RESOLVED]
 *   **ISSUE_031**: Configure CachyOS Linux (GRUB + NVIDIA DKMS + Windows 11 Dual-Boot) for UEFI Secure Boot. [IN PROGRESS]
 *   **ISSUE_032**: Install Xtreme Download Manager (v9.0.13) & Audit Free Download Manager on Windows 11. [RESOLVED]
+*   **ISSUE_033**: Remove Neat Download Manager (NDM) & Extensions on Windows 11. [IN PROGRESS]
 
 
 
