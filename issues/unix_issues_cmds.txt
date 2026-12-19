@@ -1456,6 +1456,31 @@ Command Breakdown:
   sbctl enroll-keys -m     : Enrolls custom keys plus Microsoft CA keys into UEFI.
   sbctl verify             : Checks all EFI/boot binaries for valid signatures.
 
+-------------------------------------------------------------------------------
+[ISSUE_032] Install Xtreme Download Manager (v9.0.13) & Audit FDM on Windows 11
+-------------------------------------------------------------------------------
+Commands:
+  winget search "Xtreme Download Manager"
+  winget show -e --id subhra74.XtremeDownloadManager
+  winget install -e --id subhra74.XtremeDownloadManager --accept-package-agreements --accept-source-agreements
+  winget list -e --id subhra74.XtremeDownloadManager
+  winget list -e --id SoftDeluxe.FreeDownloadManager
+  Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*
+  Get-ChildItem "C:\Program Files\XDM" -Filter *.exe
+
+Context & Purpose:
+  Installs Xtreme Download Manager 9.0.13 (WiX MSI, code-signed, GPL-3.0) via
+  winget, verifies xdm-app.exe at C:\Program Files\XDM\xdm-app.exe, and audits
+  the system (winget, registry uninstall keys, Appx, Start Menu, AppData,
+  secondary drives D:/F:, processes, and browser extensions) for Free Download
+  Manager (not installed; Neat Download Manager 1.4 was found and left intact).
+
+Command Breakdown:
+  winget install -e --id   : Installs exact package ID (xdm-9.0.13-x64.msi).
+  winget list -e --id      : Verifies installed package ID and version.
+  Get-ItemProperty HKLM/HKCU Uninstall : Lists desktop apps for audit/uninstall.
+  Get-ChildItem ... *.exe  : Confirms installed executable binary path.
+
 ===============================================================================
 END OF FILE: unix_issues_cmds.txt
 ===============================================================================

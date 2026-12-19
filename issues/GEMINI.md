@@ -47,8 +47,9 @@ The broader repository contains several specialized sub-projects:
 *   **ISSUE_027**: Install and Configure zrok CLI (v2.0.11) for Remote SSH. [RESOLVED]
 *   **ISSUE_028**: KDE Plasma / KWin Wayland Crash (syncTabletWithMouse SIGSEGV) & Display/PowerDevil Errors. [IN PROGRESS]
 *   **ISSUE_029**: Install AB Download Manager (IDM Alternative) on CachyOS / KDE Plasma. [IN PROGRESS]
-*   **ISSUE_030**: Install Neat Download Manager (IDM Alternative) on Windows 11. [IN PROGRESS]
+*   **ISSUE_030**: Install Neat Download Manager (IDM Alternative) on Windows 11. [RESOLVED]
 *   **ISSUE_031**: Configure CachyOS Linux (GRUB + NVIDIA DKMS + Windows 11 Dual-Boot) for UEFI Secure Boot. [IN PROGRESS]
+*   **ISSUE_032**: Install Xtreme Download Manager (v9.0.13) & Audit Free Download Manager on Windows 11. [RESOLVED]
 
 
 

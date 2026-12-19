@@ -1,6 +1,6 @@
 # [TASK] Install Neat Download Manager (NDM) on Windows 11
 
-**Status**: In Progress (Installer script prepared; awaiting elevated Administrator PowerShell execution)
+**Status**: Resolved (Verified installed: Neat Download Manager v1.4 + Chrome extension v1.9.92)
 **Priority**: Medium
 **Affected Directory**: `C:\Program Files (x86)\Neat Download Manager\`
 
